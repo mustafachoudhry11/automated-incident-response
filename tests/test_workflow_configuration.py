@@ -4,9 +4,11 @@ from pathlib import Path
 
 
 class WorkflowConfigurationTests(unittest.TestCase):
-    def test_workflow_uses_full_history_checkout(self):
+    def test_workflow_uses_github_api_to_download_files(self):
         workflow = Path(".github/workflows/tests.yml").read_text(encoding="utf-8")
-        self.assertIn("fetch-depth: 0", workflow)
+        self.assertIn("actions/github-script@v8", workflow)
+        self.assertIn("github.rest.repos.getContent", workflow)
+        self.assertNotIn("actions/checkout@", workflow)
 
     def test_workflow_runs_unit_tests(self):
         workflow = Path(".github/workflows/tests.yml").read_text(encoding="utf-8")
