@@ -1,0 +1,12 @@
+{
+  "incident_id": "LAB-INC-001",
+  "title": "Multiple failed sign-ins followed by a successful sign-in",
+  "severity": "High",
+  "description": "Synthetic scenario for testing incident triage and approval handling.",
+  "entities": {
+    "ip": "192.0.2.10",
+    "host": "LAB-WIN11-01",
+    "user": "analyst@example.test"
+  },
+  "source": "synthetic-lab"
+}
