@@ -1,0 +1,42 @@
+{
+  "name": "sentinel-incident-response-lab-outline",
+  "description": "Illustrative, non-deployable workflow outline",
+  "trigger": {
+    "type": "microsoft_sentinel_incident",
+    "condition": "severity equals High"
+  },
+  "steps": [
+    {
+      "name": "validate_incident",
+      "type": "validation",
+      "required_fields": ["incidentId", "severity"]
+    },
+    {
+      "name": "extract_entities",
+      "type": "entity_extraction",
+      "entity_types": ["ip", "host", "account"]
+    },
+    {
+      "name": "enrich_entities",
+      "type": "approved_enrichment",
+      "on_error": "continue_and_record_partial_result"
+    },
+    {
+      "name": "human_approval",
+      "type": "approval",
+      "required_for": ["network_block", "endpoint_isolation"],
+      "on_reject": "record_and_stop",
+      "on_timeout": "record_and_route_for_manual_review"
+    },
+    {
+      "name": "execute_response",
+      "type": "placeholder_response_action",
+      "run_only_if": "approval_status equals Approved"
+    },
+    {
+      "name": "record_outcome",
+      "type": "incident_audit_update"
+    }
+  ],
+  "secrets": "Do not store secrets in this file. Use an approved secret store and managed identity where supported."
+}
