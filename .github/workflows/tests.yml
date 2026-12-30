@@ -24,8 +24,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          # Fetch branch history so Actions can check out the event commit
-          # even if later commits have already advanced the branch.
+          # Check out the current main branch head. The GitHub API commits
+          # created by this portfolio workflow may not be fetchable by SHA.
+          ref: main
           fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
