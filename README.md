@@ -1,54 +1,88 @@
 # Automated Incident Response
 
-A lab-focused portfolio demonstrating how Microsoft Sentinel and Azure Logic Apps can support security incident triage, enrichment and controlled response.
+A safe, lab-focused portfolio project demonstrating incident triage, entity enrichment, approval handling and audit-friendly outcomes. The repository includes a runnable Python simulator and automated GitHub Actions tests.
 
-## Objectives
+## What this project demonstrates
 
-- Standardise initial triage for high-severity Sentinel incidents.
-- Enrich alerts with identity, host and indicator context.
-- Demonstrate a malicious-IP response workflow with an approval gate.
-- Demonstrate a compromised-endpoint response workflow with analyst authorisation.
-- Record actions and outcomes for investigation and auditability.
+- High-severity incident intake and validation.
+- Synthetic IP, host and user enrichment.
+- Approval-required handling for high/critical incidents.
+- Explicit separation between a simulated response and a real security action.
+- Unit testing and continuous integration.
 
-## Reference architecture
+## Run without Azure
 
-1. Microsoft Sentinel analytics rules generate incidents.
-2. Sentinel automation rules invoke an Azure Logic Apps playbook.
-3. The playbook validates the incident and extracts relevant entities.
-4. Enrichment actions gather context from approved sources.
-5. Approval steps determine whether a response action is permitted.
-6. The playbook records the result and updates the incident.
+You do not need an Azure subscription or any external service to understand the workflow. The simulator uses Python's standard library and synthetic data.
 
-See [Architecture](docs/architecture.md).
+If Python is available in your environment, run:
 
-## Playbooks
+```bash
+python src/incident_response.py
+```
 
-| Playbook | Purpose | Safety control |
-|---|---|---|
-| [High-severity incident triage](playbooks/high-severity-incident-triage.md) | Collect incident metadata and prioritise investigation | No disruptive action |
-| [Malicious IP response](playbooks/malicious-ip-response.md) | Enrich an IP and prepare a block action | Human approval before blocking |
-| [Compromised endpoint response](playbooks/compromised-endpoint-response.md) | Enrich host context and prepare containment | Human approval before isolation |
+The default sample incident is high severity, so the result will be held pending approval. To simulate an analyst approval (still no external action):
 
-See [sample workflow outline](samples/workflow-outline.json).
+```bash
+python src/incident_response.py --approve
+```
 
-## Security and implementation notes
+To select another incident or output file:
 
-- These are generic lab examples, not production configurations.
-- Replace placeholder connectors, resource IDs, table names and parameters in an authorised test environment.
-- Validate permissions and API scopes using least privilege.
-- Require approval for actions that can disrupt access or business services.
-- Add idempotency checks, error handling, retries, timeouts and audit logging before production use.
-- Never commit real tokens, secrets, customer data, employer telemetry or internal configuration.
+```bash
+python src/incident_response.py --incident samples/incidents/high-severity-sample.json --output output/result.json
+```
 
-## Suggested lab validation
+The result is written to the `output/` directory, which is intentionally excluded from version control.
 
-1. Generate a test Sentinel incident using synthetic data.
-2. Confirm the playbook receives the expected incident payload.
-3. Validate entity extraction and enrichment outputs.
-4. Test approval, rejection, timeout and connector-failure paths.
-5. Confirm no blocking or endpoint isolation occurs without explicit approval.
-6. Capture sanitised execution evidence and document limitations.
+## Project structure
+
+```text
+src/
+  incident_response.py
+tests/
+  test_incident_response.py
+samples/
+  incidents/
+    high-severity-sample.json
+  workflow-outline.json
+playbooks/
+  high-severity-incident-triage.md
+  malicious-ip-response.md
+  compromised-endpoint-response.md
+docs/
+  architecture.md
+.github/workflows/
+  tests.yml
+```
+
+## Automated testing
+
+GitHub Actions runs unit tests and executes the simulator when relevant source, test or sample files change. Tests cover approval handling, synthetic enrichment, invalid IP input and required incident fields.
+
+## Safety boundaries
+
+- All incident identities and indicators are synthetic.
+- The sample IP belongs to a documentation-only address range.
+- No network calls, account changes, endpoint isolation or firewall updates are performed.
+- The approval flag only changes the simulated outcome.
+- This project is not connected to Microsoft Sentinel, Azure Logic Apps, Defender or Cloudflare.
+- Do not add employer/client telemetry, secrets, access tokens or production configuration.
+
+## Architecture and playbooks
+
+- [Reference architecture](docs/architecture.md)
+- [High-severity triage](playbooks/high-severity-incident-triage.md)
+- [Malicious IP response](playbooks/malicious-ip-response.md)
+- [Compromised endpoint response](playbooks/compromised-endpoint-response.md)
+- [Illustrative workflow outline](samples/workflow-outline.json)
+
+## Next development stages
+
+1. Add structured audit events and scenario-specific outcomes.
+2. Add more synthetic incident scenarios and test cases.
+3. Add a simple web interface for demonstration.
+4. Document how the lab workflow maps to Sentinel automation rules and Logic Apps connectors.
 
 ## Disclaimer
 
-All examples are educational and intended for authorised lab environments. They do not represent the production environment or confidential procedures of any employer or client.
+This is an educational portfolio project for authorised learning and demonstration. It is not a production incident-response platform and does not perform real containment or remediation.
