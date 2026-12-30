@@ -23,6 +23,10 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          # Fetch branch history so Actions can check out the event commit
+          # even if later commits have already advanced the branch.
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
