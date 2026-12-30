@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Synthetic security incident response dashboard for a cybersecurity portfolio lab.">
+<title>Incident Response Lab Dashboard</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#101d30;--panel2:#14243a;--line:#263b55;--text:#e8f0fa;--muted:#9aabc0;--blue:#55a7ff;--green:#42d39a;--amber:#f5bd55;--red:#ff6b78}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#142b49 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1180px;margin:auto;padding:32px 22px 60px}.top{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:26px}.eyebrow{color:var(--blue);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}h1{font-size:clamp(28px,4vw,40px);margin:5px 0}h2{font-size:17px;margin:0 0 15px}.sub,.muted{color:var(--muted)}.pill{border:1px solid #32624f;color:var(--green);padding:6px 11px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0}.card,.panel{background:linear-gradient(145deg,var(--panel),#0d1929);border:1px solid var(--line);border-radius:14px;padding:18px}.metric{font-size:30px;font-weight:750;margin-top:5px}.metric-label{font-size:13px;color:var(--muted)}.layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.sev{font-size:11px;font-weight:800;border-radius:6px;padding:4px 8px}.high{color:#ff9ba4;background:#4b202c}.critical{color:#ffc1c5;background:#61202b}.medium{color:#f5ce83;background:#493719}.low{color:#8edfc1;background:#173d35}
+select,button{font:inherit;border-radius:8px;padding:10px 12px;border:1px solid var(--line);background:var(--panel2);color:var(--text)}button{cursor:pointer;font-weight:700}button.primary{background:#1767b5;border-color:#318be0}button.approve{background:#145b43;border-color:#27855f}button.reject{background:#542633;border-color:#8e4050}button:focus,select:focus{outline:2px solid var(--blue);outline-offset:2px}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}.detail{display:grid;grid-template-columns:110px 1fr;gap:8px;margin:12px 0}.detail dt{color:var(--muted)}.detail dd{margin:0;overflow-wrap:anywhere}.status{display:inline-block;padding:4px 8px;border-radius:6px;background:#493719;color:#f5ce83;font-size:12px;font-weight:700}.status.ok{background:#173d35;color:#8edfc1}.log{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;background:#07101c;border:1px solid var(--line);border-radius:9px;padding:12px;max-height:210px;overflow:auto;white-space:pre-wrap;color:#b8cce1}.notice{margin-top:17px;padding:12px 14px;border-left:3px solid var(--amber);background:#292313;color:#e8d6ae;border-radius:7px;font-size:13px}footer{margin-top:22px;color:var(--muted);font-size:12px}a{color:#83bdff}@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:480px){main{padding:22px 14px}.top{align-items:flex-start;flex-direction:column}.grid{gap:9px}.card{padding:13px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="eyebrow">Security Operations · Portfolio Lab</div><h1>Incident Response Dashboard</h1><div class="sub">Synthetic incident triage, enrichment and approval simulation</div></div><span class="pill">● LAB SIMULATION</span></header>
+<section class="grid" aria-label="Incident metrics">
+<div class="card"><div class="metric" id="total">3</div><div class="metric-label">Sample incidents</div></div>
+<div class="card"><div class="metric" id="high">2</div><div class="metric-label">High / Critical</div></div>
+<div class="card"><div class="metric" id="pending">2</div><div class="metric-label">Awaiting decision</div></div>
+<div class="card"><div class="metric" id="approved">0</div><div class="metric-label">Approved (simulated)</div></div>
+</section>
+<section class="layout">
+<div class="panel"><h2>Incident queue</h2><div id="incident-list"></div></div>
+<div class="panel"><h2>Incident details</h2><div id="incident-detail" aria-live="polite"></div><div class="actions"><button class="approve" id="approve">Approve simulated action</button><button class="reject" id="reject">Reject action</button><button id="reset">Reset lab</button></div><div class="notice">Approval only changes the local demonstration state. No firewall rule, account, endpoint or external service is modified.</div></div>
+</section>
+<section class="panel" style="margin-top:16px"><h2>Audit activity</h2><div class="log" id="audit" aria-live="polite"></div></section>
+<footer>Built for an educational cybersecurity portfolio. All identities, hosts and indicators are synthetic. <a href="https://github.com/mustafachoudhry11/automated-incident-response">View source repository</a>.</footer>
+</main>
+<script>
+const seed=[
+{id:"LAB-INC-001",title:"Repeated failed sign-ins then success",severity:"High",user:"analyst@example.test",host:"LAB-WIN11-01",ip:"192.0.2.10",description:"Synthetic identity alert for a sequence of failed sign-ins followed by a successful sign-in.",state:"Pending"},
+{id:"LAB-INC-002",title:"Suspicious outbound connection",severity:"Critical",user:"service@example.test",host:"LAB-LINUX-02",ip:"198.51.100.20",description:"Synthetic endpoint alert with a documentation-range IP indicator.",state:"Pending"},
+{id:"LAB-INC-003",title:"Unusual account activity",severity:"Medium",user:"user@example.test",host:"LAB-MAC-03",ip:"203.0.113.15",description:"Synthetic medium-severity alert for analyst review.",state:"Review"}
+];
+let incidents=structuredClone(seed),selected=incidents[0].id,events=[];
+const el=id=>document.getElementById(id);
+function log(message){events.unshift(new Date().toLocaleTimeString()+"  "+message);el("audit").textContent=events.join("\n")}
+function render(){
+const urgent=incidents.filter(x=>["High","Critical"].includes(x.severity));
+el("total").textContent=incidents.length;el("high").textContent=urgent.length;
+el("pending").textContent=incidents.filter(x=>x.state==="Pending").length;
+el("approved").textContent=incidents.filter(x=>x.state==="Approved (simulated)").length;
+el("incident-list").innerHTML=incidents.map(x=>'<div class="row"><div><strong>'+x.id+'</strong><div class="muted">'+x.title+'</div></div><div style="text-align:right"><span class="sev '+x.severity.toLowerCase()+'">'+x.severity+'</span><div style="margin-top:5px"><button data-id="'+x.id+'" class="select-incident">View</button></div></div></div>').join("");
+document.querySelectorAll(".select-incident").forEach(b=>b.addEventListener("click",()=>{selected=b.dataset.id;renderDetail()}));
+renderDetail();
+}
+function renderDetail(){
+const x=incidents.find(i=>i.id===selected);if(!x)return;
+el("incident-detail").innerHTML='<div><strong>'+x.title+'</strong> <span class="sev '+x.severity.toLowerCase()+'">'+x.severity+'</span></div><p class="muted">'+x.description+'</p><dl class="detail"><dt>Incident ID</dt><dd>'+x.id+'</dd><dt>User</dt><dd>'+x.user+'</dd><dt>Host</dt><dd>'+x.host+'</dd><dt>Source IP</dt><dd>'+x.ip+'</dd><dt>Enrichment</dt><dd>Synthetic lab context · documentation-range indicator</dd><dt>Decision</dt><dd><span class="status '+(x.state!=="Pending"?"ok":"")+'">'+x.state+'</span></dd></dl>';
+const actionable=["High","Critical"].includes(x.severity)&&x.state==="Pending";
+el("approve").disabled=!actionable;el("reject").disabled=!actionable;
+}
+function decide(state){
+const x=incidents.find(i=>i.id===selected);if(!x||x.state!=="Pending")return;
+x.state=state;log(x.id+" — analyst decision: "+state+". No external action performed.");render();
+}
+el("approve").addEventListener("click",()=>decide("Approved (simulated)"));
+el("reject").addEventListener("click",()=>decide("Rejected"));
+el("reset").addEventListener("click",()=>{incidents=structuredClone(seed);selected=incidents[0].id;events=[];log("Lab state reset to synthetic sample data.");render()});
+log("Dashboard loaded with synthetic incidents. No external systems connected.");render();
+</script>
+</body>
+</html>
