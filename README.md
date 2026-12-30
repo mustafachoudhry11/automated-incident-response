@@ -68,6 +68,12 @@ GitHub Actions runs unit tests and executes the simulator when relevant source, 
 - This project is not connected to Microsoft Sentinel, Azure Logic Apps, Defender or Cloudflare.
 - Do not add employer/client telemetry, secrets, access tokens or production configuration.
 
+## Interactive dashboard
+
+An interactive, browser-based incident dashboard is available in [`index.html`](index.html). It shows synthetic incidents, severity metrics, entity context, simulated approval/rejection decisions and an audit activity panel. It uses no external libraries and makes no network calls.
+
+To publish it with GitHub Pages, open **Settings → Pages**, choose **Deploy from a branch**, select **main** and **/(root)**, then save. GitHub will provide the Pages URL when deployment is ready. The dashboard can also be previewed locally by opening `index.html` in a browser after downloading the repository.
+
 ## Architecture and playbooks
 
 - [Reference architecture](docs/architecture.md)
