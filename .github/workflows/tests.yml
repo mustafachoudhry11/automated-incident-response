@@ -21,13 +21,34 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Download lab files through GitHub API
+        uses: actions/github-script@v8
         with:
-          # Check out the current main branch head. The GitHub API commits
-          # created by this portfolio workflow may not be fetchable by SHA.
-          ref: main
-          fetch-depth: 0
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const files = [
+              'src/incident_response.py',
+              'tests/test_incident_response.py',
+              'tests/test_workflow_configuration.py',
+              'samples/incidents/high-severity-sample.json',
+              '.github/workflows/tests.yml'
+            ];
+            for (const file of files) {
+              const response = await github.rest.repos.getContent({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path: file,
+                ref: 'main'
+              });
+              if (Array.isArray(response.data) || !response.data.content) {
+                throw new Error('Expected a file at ' + file);
+              }
+              const destination = path.join(process.env.GITHUB_WORKSPACE, file);
+              fs.mkdirSync(path.dirname(destination), { recursive: true });
+              fs.writeFileSync(destination, Buffer.from(response.data.content, 'base64'));
+              core.info('Downloaded ' + file);
+            }
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
